@@ -32,7 +32,10 @@ export const PAGE_CONFIGS = {
 export function getPageToken(pageId) {
   const config = PAGE_CONFIGS[pageId];
   if (!config) return null;
-  return process.env[config.envKey] || process.env[`FB_TOKEN_${pageId}`] || null;
+  const raw = process.env[config.envKey] || process.env[`FB_TOKEN_${pageId}`] || '';
+  // Strip whitespace/newlines and wrapping quotes that often sneak in when pasting into Vercel env settings
+  const cleaned = String(raw).replace(/\s+/g, '').replace(/^["']+|["']+$/g, '');
+  return cleaned || null;
 }
 
 /**

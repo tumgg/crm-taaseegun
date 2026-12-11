@@ -1091,8 +1091,20 @@ export default function UnifiedChatCenter({
         }
       }
 
+      const failedPages = results.filter(r => r.error);
+      if (failedPages.length > 0) {
+        console.error('Facebook sync failed:', failedPages);
+        if (!silent) {
+          alert(
+            `⚠️ ดึงแชทจาก Facebook ไม่สำเร็จ ${failedPages.length}/${results.length} เพจ\n\n` +
+            failedPages.map(r => `• ${r.pageName}: ${r.error}`).join('\n') +
+            `\n\nถ้าขึ้นว่า token ผิด/หมดอายุ ให้สร้าง Page Access Token ใหม่ แล้วอัปเดตค่า FB_TOKEN_* ใน Vercel → Settings → Environment Variables จากนั้น Redeploy`
+          );
+        }
+      }
+
       if (allNewLeads.length === 0) {
-        if (!silent) alert('เชื่อมต่อสำเร็จ แต่ยังไม่มีบทสนทนาใหม่ใน Inbox ของเพจที่เชื่อมต่อครับ');
+        if (!silent && failedPages.length === 0) alert('เชื่อมต่อสำเร็จ แต่ยังไม่มีบทสนทนาใหม่ใน Inbox ของเพจที่เชื่อมต่อครับ');
       } else {
         let hasNewUpdates = false;
         let newLeadsCount = 0;
@@ -3695,9 +3707,9 @@ export default function UnifiedChatCenter({
                     />
                   </div>
 
-                  <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ minWidth: isMobile ? 0 : '160px', flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                      <h3 style={{ fontSize: '0.96rem', fontWeight: '800', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <h3 title={activeLead.name} style={{ fontSize: '0.96rem', fontWeight: '800', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
                         {activeLead.name}
                       </h3>
                       <span style={{
@@ -3953,7 +3965,7 @@ export default function UnifiedChatCenter({
                       }}
                     >
                       <ExternalLink size={13} />
-                      <span>{messengerWindowStatus.isOutside24h ? `เปิดแชท "${activeLead?.name || "ลูกค้า"}" ใน Meta` : "Meta Suite"}</span>
+                      <span>{messengerWindowStatus.isOutside24h ? 'เปิดใน Meta' : 'Meta Suite'}</span>
                     </button>
                   )}
                   {/* Toggle Customer Info Panel Button */}
@@ -4342,7 +4354,7 @@ export default function UnifiedChatCenter({
               )}
 
               {/* Chat Messages Stream Wrapper */}
-              <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+              <div style={{ position: 'relative', flex: 1, minHeight: isMobile ? '160px' : '240px', display: 'flex', flexDirection: 'column' }}>
                 <div
                   ref={chatMessagesContainerRef}
                   onScroll={handleChatScroll}
@@ -5427,7 +5439,7 @@ export default function UnifiedChatCenter({
                             onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#166fe5'}
                             onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#1877f2'}
                           >
-                            <span>เปิดแชท "{activeLead?.name || "ลูกค้า"}" ใน Meta</span>
+                            <span style={{ maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>เปิดแชท "{activeLead?.name || "ลูกค้า"}" ใน Meta</span>
                             <ExternalLink size={13} />
                           </button>
 

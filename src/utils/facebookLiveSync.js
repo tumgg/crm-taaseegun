@@ -316,6 +316,7 @@ export async function fetchOlderConversationMessages(olderUrl, pageId, pageName,
 }
 
 export async function fetchLiveFacebookConversations(pageId, pageToken, pageName) {
+  let proxyErrorMessage = null;
   try {
     // 1. Try secure backend serverless proxy first (/api/facebook)
     try {
@@ -328,12 +329,17 @@ export async function fetchLiveFacebookConversations(pageId, pageToken, pageName
         if (data.success && Array.isArray(data.leads)) {
           return sortLeadsByLatest(data.leads);
         }
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        proxyErrorMessage = errData.error || errData.message || `HTTP ${res.status}`;
       }
     } catch (proxyErr) {
       console.warn('Backend proxy fetch failed, falling back to direct Graph API if token available:', proxyErr);
     }
 
     if (!pageToken) {
+      // Surface backend failures (e.g. expired/invalid page token) instead of silently returning nothing
+      if (proxyErrorMessage) throw new Error(proxyErrorMessage);
       return [];
     }
 
